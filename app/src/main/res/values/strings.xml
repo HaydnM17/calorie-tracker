@@ -1,0 +1,156 @@
+<resources>
+    <string name="app_name">Calorie Tracker</string>
+    <string name="tagline">Track every meal right when you eat it</string>
+
+    <!-- loading screen -->
+    <string name="loading_title">Getting your day ready</string>
+    <string name="loading_db">Opening your food log…</string>
+    <string name="loading_foods">Loading your saved foods and meals…</string>
+    <string name="loading_day">Finding where you left off…</string>
+    <string name="loading_done">Ready</string>
+
+    <!-- privacy -->
+    <string name="privacy_title">Privacy Policy</string>
+    <string name="privacy_intro">Please read and agree to the privacy policy to use Calorie Tracker. You only need to do this once.</string>
+    <string name="privacy_agree">I have read and agree to the privacy policy</string>
+    <string name="privacy_accept">Accept and Continue</string>
+    <string name="privacy_decline">Decline and Exit</string>
+    <string name="privacy_close">Close</string>
+    <string name="privacy_accepted_on">You accepted this policy on %1$s.</string>
+    <string name="privacy_policy_text">Calorie Tracker (version 1.0, December 2026)\n\n<b>What the app stores</b>\nThe foods, meals, calories and daily goals you enter, the foods and meals saved for the dropdowns, your settings, and the date you accepted this policy.\n\n<b>Where it is stored</b>\nOnly on this device, in the app\'s private database. Nothing is uploaded, shared or sold. The app has no account, no sign-in, no ads and no analytics, and it does not use the internet.\n\n<b>Permissions</b>\nCalorie Tracker asks for no special permissions.\n\n<b>Your choices</b>\nYou can edit or delete any entry, delete saved foods and meals in Settings, and withdraw your agreement in Settings at any time (the app then asks again next time it opens). Uninstalling the app deletes all of its data.\n\n<b>Children</b>\nThe app is meant for adults and is not directed at children.\n\n<b>Health</b>\nCalorie Tracker is a logging tool, not medical advice. Talk to a doctor or dietitian before making big changes to your diet.\n\n<b>Contact</b>\nQuestions about this policy: support@mcintyreapps.com</string>
+
+    <!-- main screen -->
+    <string name="prev_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="pick_date">Pick a date</string>
+    <string name="go_today">Go to today</string>
+    <string name="history">History</string>
+    <string name="settings">Settings</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="add_food">Add</string>
+    <string name="add_food_desc">Add a food or meal</string>
+    <string name="total_of_goal">%1$s of %2$s cal</string>
+    <string name="cal_left">%1$s cal left</string>
+    <string name="cal_over">%1$s cal over the goal</string>
+    <string name="goal_reached">Goal reached exactly</string>
+    <string name="session_target">Target per meal or snack: %1$s cal (%2$d a day)</string>
+    <string name="change_goal">Change goal</string>
+    <string name="empty_day">Nothing logged for this day yet.\nTap Add to log a food or a meal.</string>
+    <string name="goal_dialog_title">Goal for %1$s</string>
+    <string name="goal_dialog_hint">Calories for this day</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="goal_invalid">Enter a goal from 500 to 10,000</string>
+
+    <!-- cards -->
+    <string name="edit">Edit</string>
+    <string name="copy">Copy</string>
+    <string name="edit_desc">Edit %1$s</string>
+    <string name="copy_desc">Copy %1$s to another day</string>
+    <string name="delete_desc">Delete %1$s</string>
+    <string name="cal_value">%1$s cal</string>
+    <string name="meal_left">%1$s left of the %2$s target</string>
+    <string name="meal_over">%1$s over the %2$s target</string>
+    <string name="single_food">Single food</string>
+    <string name="qty_times_cal">%1$s × %2$s cal</string>
+    <string name="food_line">%1$s × %2$s</string>
+    <string name="delete_meal_title">Delete %1$s?</string>
+    <string name="delete_meal_msg">This removes the meal and its %1$s from %2$s.</string>
+    <string name="delete_food_msg">This removes it from %1$s.</string>
+    <string name="deleted">Deleted %1$s</string>
+    <string name="copied">Copied %1$s to %2$s</string>
+
+    <!-- entry screen -->
+    <string name="add_to_day">Add to %1$s</string>
+    <string name="edit_title">Edit %1$s</string>
+    <string name="back">Back</string>
+    <string name="mode_single">Single item</string>
+    <string name="mode_meal">Meal</string>
+    <string name="meal_name">Meal name</string>
+    <string name="meal_name_help">Type a name or pick a saved meal</string>
+    <string name="food_name">Food</string>
+    <string name="food_name_help">Type to search saved foods, or type a new one</string>
+    <string name="quantity">Quantity</string>
+    <string name="calories_each">Calories each</string>
+    <string name="other">Other</string>
+    <string name="other_desc">Add calories without naming the food</string>
+    <string name="add">Add</string>
+    <string name="add_to_list_desc">Add this food to the list</string>
+    <string name="foods_in_meal">Foods in this meal</string>
+    <string name="foods_to_add">Foods to add (each is saved on its own)</string>
+    <string name="list_empty">No foods added yet.</string>
+    <string name="entry_total">Total: %1$s cal</string>
+    <string name="remove_desc">Remove %1$s</string>
+    <string name="autosave_note">Foods and meals are saved for the dropdowns automatically.</string>
+    <string name="err_food_name">Enter a food name</string>
+    <string name="err_quantity">Enter a quantity above 0</string>
+    <string name="err_calories">Enter calories from 0 to 10,000</string>
+    <string name="err_meal_name">Enter a meal name</string>
+    <string name="err_no_foods">Add at least one food first</string>
+    <string name="saved_meal_title">Use your saved %1$s?</string>
+    <string name="saved_meal_msg">It has %1$s. Replace the foods in the list, or add them to it?</string>
+    <string name="replace">Replace</string>
+    <string name="add_them">Add them</string>
+    <string name="loaded_meal">Added %1$s from your saved %2$s</string>
+    <string name="discard_title">Discard this entry?</string>
+    <string name="discard_msg">The foods you added here haven\'t been saved yet.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="cal_each">%1$s cal each</string>
+    <string name="new_meal_name">New meal</string>
+    <plurals name="foods_count">
+        <item quantity="one">%d food</item>
+        <item quantity="other">%d foods</item>
+    </plurals>
+    <plurals name="times_count">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+
+    <!-- history -->
+    <string name="history_title">History</string>
+    <string name="history_empty">No days logged yet.\nDays show up here once you add a food.</string>
+    <string name="history_line">%1$s of %2$s cal · %3$s</string>
+    <plurals name="items_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="history_left">%1$s left</string>
+    <string name="history_over">%1$s over</string>
+
+    <!-- settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_goals">Daily goal</string>
+    <string name="default_goal">Default daily goal (calories)</string>
+    <string name="sessions_per_day">Meals and snacks per day</string>
+    <string name="goal_note">New days start with this goal. To change one day\'s goal, tap Change goal on the main screen.</string>
+    <string name="save_settings">Save Settings</string>
+    <string name="settings_saved">Settings saved</string>
+    <string name="sessions_invalid">Enter a number from 1 to 10</string>
+    <string name="settings_saved_items">Saved foods and meals</string>
+    <string name="manage_saved">Manage Saved Foods and Meals</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="read_policy">Read Privacy Policy</string>
+    <string name="withdraw">Withdraw Consent</string>
+    <string name="withdraw_title">Withdraw your consent?</string>
+    <string name="withdraw_msg">The app will close its screens and ask you to agree to the privacy policy again before you can use it. Your food log is not deleted.</string>
+    <string name="about">Calorie Tracker version 1.0 · Haydn McIntyre · PROG1415</string>
+
+    <!-- saved foods and meals -->
+    <string name="saved_title">Saved Foods and Meals</string>
+    <string name="tab_foods">Foods</string>
+    <string name="tab_meals">Meals</string>
+    <string name="search">Search</string>
+    <string name="saved_food_detail">%1$s cal each · eaten %2$s</string>
+    <string name="saved_meal_detail">%1$s · %2$s cal · logged %3$s</string>
+    <string name="saved_empty_foods">No saved foods yet. Foods are saved automatically when you add them.</string>
+    <string name="saved_empty_meals">No saved meals yet. Meals are saved automatically when you add them.</string>
+    <string name="delete_saved_title">Delete %1$s?</string>
+    <string name="delete_saved_food_msg">It will be removed from the food dropdown and from any saved meals. Days you already logged are not changed.</string>
+    <string name="delete_saved_meal_msg">It will be removed from the meal dropdown. Days you already logged are not changed.</string>
+    <string name="edit_saved_food_title">Calories for one %1$s</string>
+    <string name="saved_no_match">Nothing saved matches \"%1$s\".</string>
+</resources>

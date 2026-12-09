@@ -1,0 +1,201 @@
+CALORIE TRACKER - HOW THE CODE WORKS
+Haydn McIntyre, PROG1415 Final Project
+
+Read this one file at a time, next to the code. Each part says what the file does,
+how it does it, and which week of the course it comes from.
+
+
+=====================================================================
+THE ORDER THE APP RUNS IN
+=====================================================================
+
+SplashActivity (3 s) -> LoadingActivity (about 3.5 s) -> PrivacyActivity (first time only) -> MainActivity
+
+From MainActivity:
+  Add button        -> EntryActivity (add a food or a meal)
+  Edit on a card    -> EntryActivity (filled in with that meal or food)
+  History button    -> HistoryActivity (sends back the day you tap)
+  Settings button   -> SettingsActivity -> SavedActivity / PrivacyActivity (read only)
+
+AndroidManifest.xml lists all 8 activities. SplashActivity has the LAUNCHER intent filter,
+so it is the one the app icon opens (Week 5 and Week 10: activities, intent filters).
+
+
+=====================================================================
+THE DATA (Helper.java and the small classes)
+=====================================================================
+
+Helper.java  (Week 9: SQLiteOpenHelper, rawQuery, Cursor, ContentValues)
+  - The CREATE_ strings are the 7 tables from the data model: Day, Meal, FoodEntry,
+    SavedFood, SavedMeal, SavedMealItem, Settings.
+  - Settings has 3 extra columns: PrivacyAccepted, AcceptedOn, LastViewedDate.
+    These were added to the data model for the privacy policy (and so the app
+    reopens on the day you were last looking at).
+  - onCreate runs once, the first time the database is opened. It makes the tables
+    and puts in the one Settings row (2000 cal goal, 5 meals/snacks a day).
+  - onConfigure turns foreign keys on. SQLite ignores REFERENCES ... ON DELETE CASCADE
+    unless you do this. CASCADE means deleting a Meal also deletes its FoodEntries.
+    SET NULL means deleting a SavedFood keeps the logged foods but unlinks them.
+  - Reading always looks like the SQLite demo:
+        Cursor c = db.rawQuery("SELECT ...", args);
+        while (c.moveToNext()) { ... c.getInt(0) ... }
+        c.close();
+    The ? in the SQL is filled in from the args array (safer than adding strings).
+  - Writing uses ContentValues: cv.put("Column", value) then insert / update / delete.
+  - getOrCreateDay: a Day row is only made when you add something, so just flipping
+    through dates doesn't fill History with empty days.
+  - getCards: reads every FoodEntry for a day in order. A food with no MealID becomes
+    its own card. Foods with a MealID are grouped onto that meal's card (a HashMap
+    finds the card for each MealID).
+  - autosaveFood / autosaveMeal: every food and meal you add is saved by name for
+    the dropdowns. If the name is already saved, its calories (or foods) are updated.
+    "Other" is never saved, because its calories are different every time.
+  - getSavedFoods / getSavedMeals: the dropdown lists, sorted most used first. "Most
+    used" is counted from the FoodEntry and Meal tables, so no extra column was needed.
+
+FoodItem.java   one food: name, calories each, quantity. total() = calories x quantity.
+                Serializable so the list survives rotating the phone (Week 9: Serializable).
+DayCard.java    one card on the main screen: a meal (with its foods) or a single food.
+SavedOption.java one choice in a dropdown. toString() returns the name, which is what
+                the ArrayAdapter shows and searches.
+HistoryDay.java one row on the History screen.
+AppSettings.java the Settings row as an object.
+Util.java       formats dates ("Today", "Mon, Dec 7, 2026") and numbers ("1,250").
+                Uses java.time.LocalDate, which is why minSdk is 26.
+
+
+=====================================================================
+THE SCREENS
+=====================================================================
+
+Every activity starts the same way as the instructor's template:
+EdgeToEdge.enable, setContentView, then the ViewCompat insets block on the view with
+id "main". The insets block pads the screen so nothing hides under the status bar
+or navigation bar.
+
+SplashActivity  (Week 6: splash with Handler)
+  - handler.postDelayed(goNext, 3000) opens LoadingActivity after 3 seconds.
+  - finish() so Back doesn't return to the splash.
+  - onDestroy removes the callback, so if you leave during the splash the next
+    screen doesn't open by itself.
+
+LoadingActivity  (Week 6: Thread + Thread.sleep off the main thread)
+  - A new Thread opens the database and loads the saved lists, sleeping between steps
+    so the bar visibly fills (about 3.5 s total).
+  - runOnUiThread is needed to change the bar and text, because only the main thread
+    may touch views (same as the score in Neon Runner).
+  - At the end it reads Settings.PrivacyAccepted: not accepted -> PrivacyActivity,
+    accepted -> MainActivity.
+
+PrivacyActivity
+  - Shows the policy text (strings.xml, privacy_policy_text).
+  - Accept is disabled until the checkbox is ticked (setOnCheckedChangeListener).
+  - Accept calls helper.setPrivacyAccepted(true), which saves 1 and the date/time in
+    the Settings table. That's how it is "not shown again".
+  - Decline calls finishAffinity(), which closes the app. Nothing is saved, so it
+    asks again next time.
+  - Settings opens this screen with the extra "viewOnly", which hides the buttons and
+    shows when you accepted.
+
+MainActivity  (Weeks 6, 9, 10: Activity Result API, RecyclerView, AlertDialog)
+  - currentDate is the day being shown. At start it uses, in order: the day before a
+    rotation (savedInstanceState), the last day viewed (Settings.LastViewedDate), or today.
+    This is the "close and continue where you left off" requirement.
+  - showDate() changes the day, saves it as LastViewedDate, and calls refresh().
+  - refresh() reads the goal and the cards from Helper, adds up the total, and fills
+    the summary card: "430 of 2,000 cal", the bar, and "1,570 cal left" or
+    "175 cal over the goal" (red, with a warning icon, so it isn't colour alone).
+  - The arrows go back/forward a day, the date button opens a DatePickerDialog,
+    "Go to today" jumps back. DatePickerDialog months are 0-11, LocalDate months
+    are 1-12, hence the +1 and -1.
+  - historyLauncher uses registerForActivityResult (Week 6). History sends back a
+    date with setResult(RESULT_OK, intent), and the lambda shows that day.
+  - onResume calls showDate, so the screen refreshes after adding, editing or
+    changing settings.
+  - showGoalDialog is a custom AlertDialog (Week 10) with dialog_number.xml as its view.
+    The Save button is set in setOnShowListener so a bad number shows an error and
+    keeps the dialog open instead of closing it.
+  - onEdit / onCopy / onDelete come from CardAdapter through its CardListener interface.
+    Copy picks a day with the date picker and calls copyMeal / copyEntry.
+    Delete asks first with an AlertDialog.
+
+CardAdapter  (Week 10: RecyclerView + Adapter + ViewHolder)
+  - onCreateViewHolder inflates item_card.xml. ViewHolder looks the views up once.
+  - onBindViewHolder fills one card. For a meal it shows "X left of the 400 target"
+    (the day's goal divided by meals per day) and one line per food. For a single
+    food it shows "Single food · 2 × 75 cal".
+  - The buttons call the listener, so the adapter doesn't need to know about MainActivity.
+
+EntryActivity  (the data entry screen from the planning doc)
+  - Single item / Meal toggle. In Meal mode the meal name box shows.
+  - The meal name starts as the first session not used yet today (Breakfast, then
+    Snack 1 ...). suggestMealName() checks today's cards.
+  - The Food and Meal name boxes are AutoCompleteTextViews with a SavedOptionAdapter.
+    Typing filters the list. Picking a food fills in its calories. Picking a saved
+    meal adds its foods (and asks Replace / Add them if the list already has foods).
+  - Add (addFromFields) checks the boxes (readFields shows errors on bad input), puts
+    the food in the list, and clears the boxes for the next food.
+  - Other fills in "Other" so you can add calories without naming the food.
+  - drawList() redraws the list below with an X on each row, and the total.
+  - Save: if you typed a food but didn't press Add, it is added for you. Then
+    Helper.addMeal / addSingleFoods / updateMeal / updateSingleFood, and finish().
+  - Cancel, the back arrow and the phone's Back all call leave(), which asks before
+    throwing away anything you changed (the "dirty" flag).
+  - onSaveInstanceState keeps the list and mode when the phone is rotated.
+
+SavedOptionAdapter
+  - A normal ArrayAdapter<SavedOption>. ArrayAdapter already filters as you type: it
+    keeps names where any word starts with what you typed ("chick" finds
+    "Grilled chicken"). getView only adds the grey detail line ("75 cal each").
+
+HistoryActivity + HistoryAdapter
+  - Lists every day that has food, newest first, with "1,850 of 2,000 cal · 6 items"
+    and "150 left" or "200 over".
+  - Tapping a day (or picking any date with the calendar button) does
+    setResult(RESULT_OK, intent with the date) and finish(), so MainActivity shows it.
+
+SettingsActivity
+  - Default daily goal (500 to 10,000) and meals per day (1 to 10), checked before saving.
+  - Manage Saved Foods and Meals opens SavedActivity.
+  - Read Privacy Policy opens PrivacyActivity with viewOnly.
+  - Withdraw Consent asks first, sets PrivacyAccepted back to 0, then starts
+    SplashActivity with FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK, which closes
+    every open screen and starts the app over (so it asks for the policy again).
+
+SavedActivity + SavedAdapter
+  - Foods / Meals toggle and a search box (a TextWatcher refreshes the list on every letter).
+  - Edit (foods only) changes a saved food's calories with the same number dialog.
+  - Delete asks first. Logged days are not changed, because FoodEntry keeps its own
+    copy of the name and calories.
+
+
+=====================================================================
+THINGS THAT GO A LITTLE PAST THE LESSONS (and what they do)
+=====================================================================
+
+Kept short and commented in the code:
+  1. onConfigure + setForeignKeyConstraintsEnabled(true) (Helper): turns on the
+     foreign keys so CASCADE / SET NULL from the data model actually work.
+  2. OnBackPressedCallback (EntryActivity): lets the phone's Back button run leave()
+     instead of closing the screen straight away.
+  3. plurals in strings.xml + getQuantityString: picks "1 food" or "2 foods".
+  4. TextWatcher (EntryActivity, SavedActivity): an anonymous class like the Runnable
+     in Week 6. afterTextChanged runs every time the text changes.
+  5. MaterialButtonToggleGroup and TextInputLayout: Material versions of a
+     RadioGroup and an EditText with a label and error message.
+  6. LocalDate (java.time): plain Java dates. toString() gives "2026-12-07", which is
+     how dates are stored so they sort correctly in SQL.
+
+
+=====================================================================
+RUBRIC CHECKLIST
+=====================================================================
+Splash 3-5 s ............ SplashActivity, 3 s
+Loading 3-5 s ........... LoadingActivity, about 3.5 s, real database work
+Privacy once ............ PrivacyActivity + Settings.PrivacyAccepted
+Enter/choose/default date  Main opens on today; arrows, date picker, History
+Food and calories ....... EntryActivity (single foods or meals)
+Day total ............... Main summary card
+SQLite .................. Helper.java, 7 tables from the data model
+Continue where left off . everything is saved right away + Settings.LastViewedDate
+Select a day and view it  date picker on Main, History list, History's calendar button

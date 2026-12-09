@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the 5 eating sessions from the planning doc, suggested as meal names -->
+    <string-array name="session_names">
+        <item>Breakfast</item>
+        <item>Snack 1</item>
+        <item>Lunch</item>
+        <item>Snack 2</item>
+        <item>Dinner</item>
+    </string-array>
+</resources>
